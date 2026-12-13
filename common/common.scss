@@ -69,14 +69,75 @@
 
 .chat-message-container {
   --chat-bubble-surface: var(--bubble-bg-2);
+  --cb-actions-height: 1.75rem;
+  --cb-actions-start: calc(var(--message-left-width) + 0.25rem);
+  --cb-actions-end: auto;
+  anchor-scope: --chat-bubble;
+  background: transparent;
+
+  .no-touch &:is(:hover, .-active):not(.-deleted, .-highlighted) {
+    background: transparent;
+  }
 
   &.is-by-current-user {
     --chat-bubble-surface: var(--bubble-bg-1);
+    --cb-actions-start: auto;
+    --cb-actions-end: 0.25rem;
   }
 
   &.-bookmarked {
     --chat-bubble-surface: var(--highlight-bg);
     background: transparent;
+  }
+
+  // Keep a slot above the bubble when the toolbar won't fit beside it.
+  .desktop-view .chat-messages-container & > .chat-message {
+    margin-block: var(--cb-actions-height) 0;
+  }
+
+  .chat-message-actions-container {
+    top: 0;
+    inset-inline: var(--cb-actions-start) var(--cb-actions-end);
+    padding: 0;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  .chat-message-actions {
+    --d-border-radius: 10px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 15%);
+
+    > button,
+    .more-buttons.dropdown-select-box .select-kit-header {
+      box-sizing: border-box;
+      width: 2rem;
+      height: var(--cb-actions-height);
+      padding: 0;
+    }
+  }
+}
+
+@supports (anchor-scope: --chat-bubble) and (position-try-fallbacks: --cb-above) {
+  .chat-message-container .chat-message-content {
+    anchor-name: --chat-bubble;
+  }
+
+  .chat-message-container .chat-message-actions-container {
+    position-anchor: --chat-bubble;
+    top: calc(var(--cb-actions-height) + 0.25rem);
+    inset-inline: calc(anchor(end) + 0.5rem) auto;
+    position-try-fallbacks: --cb-above;
+  }
+
+  .chat-message-container.is-by-current-user .chat-message-actions-container {
+    inset-inline: auto calc(anchor(start) + 0.5rem);
+  }
+
+  @position-try --cb-above {
+    top: 0;
+    inset-inline: var(--cb-actions-start) var(--cb-actions-end);
   }
 }
 
@@ -87,15 +148,6 @@
 
   .is-by-current-user & {
     justify-content: flex-end;
-  }
-
-  &-container {
-    background: rgba(0, 0, 0, 0);
-    &:hover {
-      .discourse-no-touch & {
-        background: rgba(0, 0, 0, 0);
-      }
-    }
   }
 
   .chat-message-content {
@@ -117,11 +169,13 @@
 
   .chat-message-reaction-list {
     align-self: flex-start;
+    max-width: 100%;
     gap: 0.25rem;
     margin-top: 0.35rem;
 
     .is-by-current-user & {
       align-self: flex-end;
+      justify-content: flex-end;
     }
 
     .chat-message-reaction {
@@ -129,14 +183,13 @@
     }
   }
 
-  .chat-message-reaction,
-  .chat-message-reaction.reacted {
-    border-color: var(--primary-low);
-    background: var(--secondary);
+  .chat-message-reaction {
     border-radius: 20px;
 
-    .count {
-      color: var(--primary-medium);
+    &:not(.reacted) {
+      border-color: var(--primary-low);
+      background: var(--secondary);
+      color: var(--primary-high);
     }
   }
 
@@ -157,19 +210,35 @@
   }
 }
 
-.chat-message-container.has-reply {
+.chat-message-container:is(.has-reply, .has-thread-indicator) {
   .chat-message {
-    grid-template-columns: var(--message-left-width) minmax(0, 76%);
-    grid-template-rows: auto auto;
+    grid-template-columns: var(--message-left-width) fit-content(76%);
+    grid-template-rows: auto auto auto;
     grid-template-areas:
       "avatar replyto"
-      ". message";
+      "avatar message"
+      ". threadindicator";
     column-gap: 0;
   }
 
   .chat-message-avatar,
   .chat-message-left-gutter {
     grid-area: avatar;
+  }
+
+  .chat-message-thread-indicator {
+    min-width: 0;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  &.is-by-current-user .chat-message {
+    grid-template-columns: fit-content(76%);
+    grid-template-areas:
+      "replyto"
+      "message"
+      "threadindicator";
+    justify-content: end;
   }
 
   .chat-reply.is-direct-reply,
@@ -180,7 +249,9 @@
     max-width: 100%;
     background: var(--chat-bubble-surface);
   }
+}
 
+.chat-message-container.has-reply {
   .chat-reply.is-direct-reply {
     min-width: 0;
     padding: 0.5rem 0.75rem;
@@ -204,16 +275,6 @@
   }
 }
 
-.chat-message-container.is-by-current-user.has-reply {
-  .chat-message {
-    grid-template-columns: minmax(0, 76%);
-    grid-template-areas:
-      "replyto"
-      "message";
-    justify-content: end;
-  }
-}
-
 .chat-message-info {
   &__date {
     order: 1;
@@ -232,6 +293,7 @@
     }
   }
   &__username {
+    min-width: 0;
     margin-bottom: 0.5rem;
   }
 
@@ -258,6 +320,7 @@
 // Read receipt trigger (inline, inside message containers)
 .chat-message-container {
   .cb-read-receipt {
+    grid-column: 1 / -1;
     position: relative;
     display: flex;
     justify-content: flex-start;
