@@ -1,20 +1,94 @@
+import { run } from "@ember/runloop";
 import { apiInitializer } from "discourse/lib/api";
+import { i18n } from "discourse-i18n";
 
 const MEMBERSHIP_PAGE_SIZE = 50;
 const RENDER_DEBOUNCE_MS = 120;
 const RECEIPT_AVATAR_SIZE = 40;
 const RECEIPT_PANEL_GAP = 8;
+const MORE_ACTIONS = ".chat-message-actions .more-buttons.secondary-actions";
 
-export default apiInitializer("0.11.1", (api) => {
-  if (!settings.enable_read_receipts) {
+function resetMenuAnchor(event) {
+  const menu = event.currentTarget;
+  if (!menu.open) {
+    delete menu.dataset.cbContextMenu;
+    menu.querySelector("summary").style.translate = "";
+    menu.removeEventListener("toggle", resetMenuAnchor);
+  }
+}
+
+function openBubbleMenu(event) {
+  const bubble = event.target.closest(".chat-message > .chat-message-content");
+  const selection = window.getSelection();
+  if (
+    !bubble ||
+    event.defaultPrevented ||
+    event.shiftKey ||
+    event.target.closest(
+      "a, button, img:not(.emoji), video, audio, input, textarea, [contenteditable]"
+    ) ||
+    (!selection.isCollapsed && selection.containsNode(bubble, true))
+  ) {
     return;
   }
 
+  const row = bubble.closest(
+    ".chat-message-container.-persisted:not(.-not-interactive, .-selectable)"
+  );
+  if (!row) {
+    return;
+  }
+
+  const openMenu = document.querySelector(`${MORE_ACTIONS}[open]`);
+  if (openMenu) {
+    run(() => openMenu.querySelector("summary").click());
+  }
+
+  // A right-click can arrive before Chat has rendered the hover toolbar.
+  if (!row.querySelector(".chat-message-actions")) {
+    run(() => row.dispatchEvent(new MouseEvent("mousemove")));
+  }
+
+  const menu = row.querySelector(MORE_ACTIONS);
+  if (!menu) {
+    return;
+  }
+
+  event.preventDefault();
+
+  // Move SelectKit's anchor, keeping its own viewport collision handling.
+  const header = menu.querySelector("summary");
+  header.style.translate = "";
+  const rect = header.getBoundingClientRect();
+  const x = event.clientX - rect.left - rect.width / 2;
+  const y = event.clientY - rect.top - rect.height / 2;
+  menu.dataset.cbContextMenu = "";
+  header.style.translate = `${x}px ${y}px`;
+  menu.addEventListener("toggle", resetMenuAnchor);
+  header.click();
+}
+
+export default apiInitializer("0.11.1", (api) => {
   const chat = api.container.lookup("service:chat");
+  if (chat && api.container.lookup("service:site").desktopView) {
+    document.addEventListener("contextmenu", openBubbleMenu);
+    api.registerValueTransformer(
+      "chat-message-secondary-actions",
+      ({ value }) => [
+        { id: "copyText", name: i18n("chat.copy_text"), icon: "clipboard" },
+        ...value,
+      ]
+    );
+  }
+
+  if (!chat || !settings.enable_read_receipts) {
+    return;
+  }
+
   const chatApi = api.container.lookup("service:chat-api");
   const currentUser = api.getCurrentUser();
 
-  if (!chat || !chatApi || !currentUser || !chat.userCanChat) {
+  if (!chatApi || !currentUser || !chat.userCanChat) {
     return;
   }
 
