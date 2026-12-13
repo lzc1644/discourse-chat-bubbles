@@ -1,5 +1,6 @@
 import { run } from "@ember/runloop";
 import { apiInitializer } from "discourse/lib/api";
+import { getOwnerWithFallback } from "discourse/lib/get-owner";
 import { i18n } from "discourse-i18n";
 
 const MEMBERSHIP_PAGE_SIZE = 50;
@@ -8,13 +9,47 @@ const RECEIPT_AVATAR_SIZE = 40;
 const RECEIPT_PANEL_GAP = 8;
 const MORE_ACTIONS = ".chat-message-actions .more-buttons.secondary-actions";
 
-function resetMenuAnchor(event) {
+function onBubbleMenuToggle(event) {
   const menu = event.currentTarget;
+  // Reopening the same message can coalesce close and open into one toggle.
+  menu.querySelector(".cb-menu-reactions")?.remove();
   if (!menu.open) {
     delete menu.dataset.cbContextMenu;
     menu.querySelector("summary").style.translate = "";
-    menu.removeEventListener("toggle", resetMenuAnchor);
+    menu.removeEventListener("toggle", onBubbleMenuToggle);
+    return;
   }
+
+  const actions = menu.parentElement.querySelectorAll(
+    ":scope > .chat-message-reaction, :scope > .react-btn"
+  );
+  if (!actions.length) {
+    return;
+  }
+
+  const bar = document.createElement("div");
+  bar.className = "cb-menu-reactions";
+  for (const action of actions) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-flat";
+    button.title = action.title;
+    button.ariaLabel = action.ariaLabel || action.title;
+    button.classList.toggle("reacted", action.classList.contains("reacted"));
+    button.append(action.querySelector("img, svg").cloneNode(true));
+    button.addEventListener("click", () => {
+      if (action.classList.contains("react-btn")) {
+        // Keep the toolbar mounted until Chat's deferred picker action runs.
+        const interaction = getOwnerWithFallback().lookup(
+          "service:interacted-chat-message"
+        );
+        interaction.emojiPickerOpen = true;
+      }
+      action.click();
+    });
+    bar.append(button);
+  }
+  menu.querySelector(".select-kit-body").prepend(bar);
 }
 
 function openBubbleMenu(event) {
@@ -64,7 +99,7 @@ function openBubbleMenu(event) {
   const y = event.clientY - rect.top - rect.height / 2;
   menu.dataset.cbContextMenu = "";
   header.style.translate = `${x}px ${y}px`;
-  menu.addEventListener("toggle", resetMenuAnchor);
+  menu.addEventListener("toggle", onBubbleMenuToggle);
   header.click();
 }
 
