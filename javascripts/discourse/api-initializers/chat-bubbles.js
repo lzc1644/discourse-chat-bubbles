@@ -8,6 +8,7 @@ const RENDER_DEBOUNCE_MS = 120;
 const RECEIPT_AVATAR_SIZE = 40;
 const RECEIPT_PANEL_GAP = 8;
 const MORE_ACTIONS = ".chat-message-actions .more-buttons.secondary-actions";
+const MENU_GAP = 8;
 
 function onBubbleMenuToggle(event) {
   const menu = event.currentTarget;
@@ -15,10 +16,46 @@ function onBubbleMenuToggle(event) {
   menu.querySelector(".cb-menu-reactions")?.remove();
   if (!menu.open) {
     delete menu.dataset.cbContextMenu;
-    menu.querySelector("summary").style.translate = "";
     menu.removeEventListener("toggle", onBubbleMenuToggle);
     return;
   }
+
+  const body = menu.querySelector(".select-kit-body");
+  const scroller = menu.closest(".chat-messages-scroller") || document.documentElement;
+  const x = Number(menu.dataset.cbX);
+  const y = Number(menu.dataset.cbY);
+
+  // SelectKit renders its options and the reaction bar in separate passes.
+  const observer = new ResizeObserver(() => {
+    if (!menu.isConnected) {
+      observer.disconnect();
+      return;
+    }
+
+    const bounds = scroller.getBoundingClientRect();
+    const top = Math.max(0, bounds.top) + MENU_GAP;
+    const bottom = Math.min(window.innerHeight, bounds.bottom) - MENU_GAP;
+    const left = Math.max(0, bounds.left) + MENU_GAP;
+    const right =
+      Math.min(window.innerWidth, bounds.left + scroller.clientWidth) - MENU_GAP;
+
+    // Chat's transformed scroller can be the fixed-position containing block.
+    body.style.removeProperty("--cb-menu-position");
+    body.style.setProperty("--cb-menu-height", `${bottom - top}px`);
+    const rect = body.getBoundingClientRect();
+    const menuX =
+      x + MENU_GAP + rect.width <= right
+        ? x + MENU_GAP
+        : Math.max(left, x - MENU_GAP - rect.width);
+    const menuY = Math.max(top, Math.min(y + MENU_GAP, bottom - rect.height));
+    body.style.setProperty(
+      "--cb-menu-position",
+      `${menuX - rect.left}px ${menuY - rect.top}px`
+    );
+  });
+  observer.observe(body);
+  observer.observe(scroller);
+  menu.addEventListener("toggle", () => observer.disconnect(), { once: true });
 
   const actions = menu.parentElement.querySelectorAll(
     ":scope > .chat-message-reaction, :scope > .react-btn"
@@ -49,7 +86,7 @@ function onBubbleMenuToggle(event) {
     });
     bar.append(button);
   }
-  menu.querySelector(".select-kit-body").prepend(bar);
+  body.prepend(bar);
 }
 
 function openBubbleMenu(event) {
@@ -91,16 +128,11 @@ function openBubbleMenu(event) {
 
   event.preventDefault();
 
-  // Move SelectKit's anchor, keeping its own viewport collision handling.
-  const header = menu.querySelector("summary");
-  header.style.translate = "";
-  const rect = header.getBoundingClientRect();
-  const x = event.clientX - rect.left - rect.width / 2;
-  const y = event.clientY - rect.top - rect.height / 2;
   menu.dataset.cbContextMenu = "";
-  header.style.translate = `${x}px ${y}px`;
+  menu.dataset.cbX = event.clientX;
+  menu.dataset.cbY = event.clientY;
   menu.addEventListener("toggle", onBubbleMenuToggle);
-  header.click();
+  menu.querySelector("summary").click();
 }
 
 export default apiInitializer("0.11.1", (api) => {

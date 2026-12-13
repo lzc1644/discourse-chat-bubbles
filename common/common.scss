@@ -132,6 +132,15 @@
     }
   }
 
+  [data-cb-context-menu][open] .select-kit-body {
+    // Override SelectKit's inline left-facing placement only for right-clicks.
+    transform: none !important;
+    translate: var(--cb-menu-position);
+    justify-content: flex-start;
+    max-height: var(--cb-menu-height);
+    overflow-y: auto;
+  }
+
   .cb-menu-reactions {
     display: flex;
     align-self: stretch;
