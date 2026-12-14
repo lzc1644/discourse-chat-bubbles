@@ -137,14 +137,25 @@ function openBubbleMenu(event) {
 
 export default apiInitializer("0.11.1", (api) => {
   const chat = api.container.lookup("service:chat");
-  if (chat && api.container.lookup("service:site").desktopView) {
-    document.addEventListener("contextmenu", openBubbleMenu);
+  if (chat) {
+    const site = api.container.lookup("service:site");
+    document.addEventListener("contextmenu", (event) => {
+      if (site.desktopView) {
+        openBubbleMenu(event);
+      }
+    });
     api.registerValueTransformer(
       "chat-message-secondary-actions",
-      ({ value }) => [
-        { id: "copyText", name: i18n("chat.copy_text"), icon: "clipboard" },
-        ...value,
-      ]
+      ({ value }) => {
+        if (site.mobileView) {
+          return value;
+        }
+
+        return [
+          { id: "copyText", name: i18n("chat.copy_text"), icon: "clipboard" },
+          ...value,
+        ];
+      }
     );
   }
 
