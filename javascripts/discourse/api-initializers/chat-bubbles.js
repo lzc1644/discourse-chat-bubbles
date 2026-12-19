@@ -13,7 +13,9 @@ const MENU_GAP = 8;
 function onBubbleMenuToggle(event) {
   const menu = event.currentTarget;
   // Reopening the same message can coalesce close and open into one toggle.
-  menu.querySelector(".cb-menu-reactions")?.remove();
+  menu
+    .querySelectorAll(".cb-menu-reactions, .cb-menu-action")
+    .forEach((item) => item.remove());
   if (!menu.open) {
     delete menu.dataset.cbContextMenu;
     menu.removeEventListener("toggle", onBubbleMenuToggle);
@@ -56,6 +58,32 @@ function onBubbleMenuToggle(event) {
   observer.observe(body);
   observer.observe(scroller);
   menu.addEventListener("toggle", () => observer.disconnect(), { once: true });
+
+  const shortcuts = document.createDocumentFragment();
+  for (const [selector, label] of [
+    [".reply-btn", "chat.reply"],
+    [".bookmark-btn", "chat.bookmark_message"],
+  ]) {
+    const action = menu.parentElement.querySelector(`:scope > ${selector}`);
+    if (!action) {
+      continue;
+    }
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "cb-menu-action btn btn-flat select-kit-row";
+    const icon = action.querySelector("svg");
+    const labelKey = icon.classList.contains("bookmark-icon__bookmarked")
+      ? "chat.bookmark_message_edit"
+      : label;
+    button.append(icon.cloneNode(true), i18n(labelKey));
+    button.addEventListener("click", () => {
+      menu.querySelector("summary").click();
+      action.click();
+    });
+    shortcuts.append(button);
+  }
+  body.prepend(shortcuts);
 
   const actions = menu.parentElement.querySelectorAll(
     ":scope > .chat-message-reaction, :scope > .react-btn"

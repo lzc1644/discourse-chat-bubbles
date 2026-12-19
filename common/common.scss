@@ -141,6 +141,15 @@
     overflow-y: auto;
   }
 
+  .cb-menu-action {
+    align-self: stretch;
+    font-weight: bold;
+
+    .bookmark-icon__bookmarked {
+      color: var(--tertiary);
+    }
+  }
+
   .cb-menu-reactions {
     display: flex;
     align-self: stretch;
