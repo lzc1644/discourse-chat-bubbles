@@ -1,8 +1,14 @@
-.full-page-chat .chat-full-page-header {
+.c-navbar__actions .cb-layout-toggle {
+  order: -1;
+}
+
+$bubble-mode: ":where(:not(.cb-native *))";
+
+.full-page-chat .chat-full-page-header#{$bubble-mode} {
   background: var(--primary-very-low);
 }
 
-.chat-channel-title {
+:where(html:not(.cb-native)) .chat-channel-title {
   &__avatar img {
     width: 30px;
     height: 30px;
@@ -13,7 +19,7 @@
   }
 }
 
-.chat-message-separator {
+:where(html:not(.cb-native)) .chat-message-separator {
   &__line {
     display: none;
   }
@@ -52,13 +58,13 @@
   }
 }
 
-.chat-messages-scroller {
+.chat-messages-scroller#{$bubble-mode} {
   background-color: var(--bubble-bg);
   background-image: url(check-empty($background-pattern, $enable_pattern));
   background-blend-mode: var(--bubble-bg-mode);
 }
 
-.chat-messages-container {
+.chat-messages-container#{$bubble-mode} {
   padding: 0;
 
   &.is-by-current-user {
@@ -67,7 +73,7 @@
   }
 }
 
-.chat-message-container {
+.chat-message-container#{$bubble-mode} {
   --chat-bubble-surface: var(--bubble-bg-2);
   --cb-bubble-max-width: 76%;
   --cb-actions-height: 1.75rem;
@@ -114,26 +120,29 @@
     --d-border-radius: 10px;
     box-shadow: 0 1px 4px rgb(0 0 0 / 15%);
 
-    &:has([data-cb-context-menu][open]) {
-      background: transparent;
-      box-shadow: none;
-
-      > button {
-        visibility: hidden;
-      }
-
-      summary {
-        opacity: 0;
-        pointer-events: none;
-      }
-    }
-
     > button,
     .more-buttons.dropdown-select-box .select-kit-header {
       box-sizing: border-box;
       width: 2rem;
       height: var(--cb-actions-height);
       padding: 0;
+    }
+  }
+}
+
+// The context menu is available in both layouts.
+.chat-message-container {
+  .chat-message-actions:has([data-cb-context-menu][open]) {
+    background: transparent;
+    box-shadow: none;
+
+    > button {
+      visibility: hidden;
+    }
+
+    summary {
+      opacity: 0;
+      pointer-events: none;
     }
   }
 
@@ -187,18 +196,18 @@
 }
 
 @supports (anchor-scope: --chat-bubble) and (position-try-fallbacks: --cb-above) {
-  .chat-message-container .chat-message-content {
+  .chat-message-container#{$bubble-mode} .chat-message-content {
     anchor-name: --chat-bubble;
   }
 
-  .chat-message-container .chat-message-actions-container {
+  .chat-message-container#{$bubble-mode} .chat-message-actions-container {
     position-anchor: --chat-bubble;
     top: calc(var(--cb-actions-height) + 0.25rem);
     inset-inline: calc(anchor(end) + 0.5rem) auto;
     position-try-fallbacks: --cb-above;
   }
 
-  .chat-message-container.is-by-current-user .chat-message-actions-container {
+  .chat-message-container.is-by-current-user#{$bubble-mode} .chat-message-actions-container {
     inset-inline: auto calc(anchor(start) + 0.5rem);
   }
 
@@ -208,7 +217,7 @@
   }
 }
 
-.chat-message {
+.chat-message#{$bubble-mode} {
   margin-block: 0.5rem;
   padding: 0.25rem !important;
   background: transparent;
@@ -277,7 +286,7 @@
   }
 }
 
-.chat-message-container:is(.has-reply, .has-thread-indicator) {
+.chat-message-container:is(.has-reply, .has-thread-indicator)#{$bubble-mode} {
   .chat-message {
     grid-template-columns: var(--message-left-width) fit-content(var(--cb-bubble-max-width));
     grid-template-rows: auto auto auto;
@@ -318,7 +327,7 @@
   }
 }
 
-.chat-message-container.has-reply {
+.chat-message-container.has-reply#{$bubble-mode} {
   .chat-reply.is-direct-reply {
     min-width: 0;
     padding: 0.5rem 0.75rem;
@@ -343,7 +352,7 @@
 }
 
 .chat-message-info {
-  &__date {
+  &__date#{$bubble-mode} {
     order: 1;
     align-self: flex-start;
     margin-left: auto !important;
@@ -351,7 +360,7 @@
       margin-left: 0.5rem !important;
     }
   }
-  &__bookmark {
+  &__bookmark#{$bubble-mode} {
     align-self: flex-start;
     margin-left: 0.25rem;
 
@@ -359,28 +368,28 @@
       margin-left: auto;
     }
   }
-  &__username {
+  &__username#{$bubble-mode} {
     min-width: 0;
     margin-bottom: 0.5rem;
   }
 
-  :not(.is-by-current-user) & {
+  :not(.is-by-current-user) &#{$bubble-mode} {
     width: 100%;
   }
 
-  .is-by-current-user & {
+  .is-by-current-user &#{$bubble-mode} {
     width: 100%;
     justify-content: flex-end;
   }
 }
 
-.chat-thread {
+:where(html:not(.cb-native)) .chat-thread {
   &__body.chat-messages-scroller {
     padding: 0;
   }
 }
 
-.chat-skeleton {
+.chat-skeleton#{$bubble-mode} {
   display: none;
 }
 
@@ -450,7 +459,7 @@
   }
 }
 
-.chat-message-container.is-by-current-user .cb-read-receipt {
+.chat-message-container.is-by-current-user#{$bubble-mode} .cb-read-receipt {
   justify-content: flex-end;
   margin-left: auto;
   margin-right: 0.75rem;

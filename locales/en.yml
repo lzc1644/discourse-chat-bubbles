@@ -1,3 +1,5 @@
 en:
   theme_metadata:
     description: "Whatsapp inspired chat"
+  switch_to_bubbles: "Switch to chat bubbles"
+  switch_to_native: "Switch to the default chat layout"

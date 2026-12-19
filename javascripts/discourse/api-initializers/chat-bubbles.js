@@ -2,6 +2,9 @@ import { run } from "@ember/runloop";
 import { apiInitializer } from "discourse/lib/api";
 import { getOwnerWithFallback } from "discourse/lib/get-owner";
 import { i18n } from "discourse-i18n";
+import ChatBubbleToggle, {
+  restoreBubbleMode,
+} from "../components/chat-bubble-toggle.gjs";
 
 const MEMBERSHIP_PAGE_SIZE = 50;
 const RENDER_DEBOUNCE_MS = 120;
@@ -167,6 +170,11 @@ export default apiInitializer("0.11.1", (api) => {
   const chat = api.container.lookup("service:chat");
   if (chat) {
     const site = api.container.lookup("service:site");
+    if (site.desktopView) {
+      restoreBubbleMode();
+      api.renderInOutlet("chat-channel-navbar-actions", ChatBubbleToggle);
+    }
+
     document.addEventListener("contextmenu", (event) => {
       if (site.desktopView) {
         openBubbleMenu(event);
