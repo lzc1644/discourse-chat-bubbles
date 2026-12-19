@@ -2,13 +2,13 @@
   order: -1;
 }
 
-$bubble-mode: ":where(:not(.cb-native *))";
+$bubble-mode: ":where(:not(.desktop-view.cb-native *))";
 
 .full-page-chat .chat-full-page-header#{$bubble-mode} {
   background: var(--primary-very-low);
 }
 
-:where(html:not(.cb-native)) .chat-channel-title {
+:where(html:not(.desktop-view.cb-native)) .chat-channel-title {
   &__avatar img {
     width: 30px;
     height: 30px;
@@ -19,7 +19,7 @@ $bubble-mode: ":where(:not(.cb-native *))";
   }
 }
 
-:where(html:not(.cb-native)) .chat-message-separator {
+:where(html:not(.desktop-view.cb-native)) .chat-message-separator {
   &__line {
     display: none;
   }
@@ -388,7 +388,7 @@ $bubble-mode: ":where(:not(.cb-native *))";
   }
 }
 
-:where(html:not(.cb-native)) .chat-thread {
+:where(html:not(.desktop-view.cb-native)) .chat-thread {
   &__body.chat-messages-scroller {
     padding: 0;
   }

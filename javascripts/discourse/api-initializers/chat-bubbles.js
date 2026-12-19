@@ -170,10 +170,8 @@ export default apiInitializer("0.11.1", (api) => {
   const chat = api.container.lookup("service:chat");
   if (chat) {
     const site = api.container.lookup("service:site");
-    if (site.desktopView) {
-      restoreBubbleMode();
-      api.renderInOutlet("chat-channel-navbar-actions", ChatBubbleToggle);
-    }
+    restoreBubbleMode();
+    api.renderInOutlet("chat-channel-navbar-actions", ChatBubbleToggle);
 
     document.addEventListener("contextmenu", (event) => {
       if (site.desktopView) {
