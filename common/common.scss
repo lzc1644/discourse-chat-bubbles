@@ -59,6 +59,7 @@ $bubble-mode: ":where(:not(.cb-native *))";
 }
 
 .chat-messages-scroller#{$bubble-mode} {
+  overflow-x: hidden;
   background-color: var(--bubble-bg);
   background-image: url(check-empty($background-pattern, $enable_pattern));
   background-blend-mode: var(--bubble-bg-mode);
@@ -235,6 +236,10 @@ $bubble-mode: ":where(:not(.cb-native *))";
     border-radius: 10px;
     box-shadow: 0 1px 0 var(--primary-low-mid);
     background: var(--chat-bubble-surface);
+  }
+
+  .chat-message-text {
+    overflow-x: auto;
   }
 
   .chat-message-left-gutter {
