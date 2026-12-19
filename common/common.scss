@@ -69,11 +69,16 @@
 
 .chat-message-container {
   --chat-bubble-surface: var(--bubble-bg-2);
+  --cb-bubble-max-width: 76%;
   --cb-actions-height: 1.75rem;
   --cb-actions-start: calc(var(--message-left-width) + 0.25rem);
   --cb-actions-end: auto;
   anchor-scope: --chat-bubble;
   background: transparent;
+
+  .desktop-view & {
+    --cb-bubble-max-width: min(70%, 34rem);
+  }
 
   .no-touch &:is(:hover, .-active):not(.-deleted, .-highlighted) {
     background: transparent;
@@ -216,7 +221,7 @@
     box-sizing: border-box;
     flex: 0 1 auto;
     flex-direction: column;
-    max-width: 76%;
+    max-width: var(--cb-bubble-max-width);
     padding: 0.25rem 0.75rem;
     border-radius: 10px;
     box-shadow: 0 1px 0 var(--primary-low-mid);
@@ -274,7 +279,7 @@
 
 .chat-message-container:is(.has-reply, .has-thread-indicator) {
   .chat-message {
-    grid-template-columns: var(--message-left-width) fit-content(76%);
+    grid-template-columns: var(--message-left-width) fit-content(var(--cb-bubble-max-width));
     grid-template-rows: auto auto auto;
     grid-template-areas:
       "avatar replyto"
@@ -295,7 +300,7 @@
   }
 
   &.is-by-current-user .chat-message {
-    grid-template-columns: fit-content(76%);
+    grid-template-columns: fit-content(var(--cb-bubble-max-width));
     grid-template-areas:
       "replyto"
       "message"
